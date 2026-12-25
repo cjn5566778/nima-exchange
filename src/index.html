@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080d10">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="逆马交易所：一款可以炒股、炒期货、借钱的离线金融模拟游戏。">
+<title>逆马交易所 · 股票、期货与信用</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff6252'/%3E%3Cpath d='M6.5 22.5 13 13l4.2 5L24.5 8' fill='none' stroke='%23081014' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M19.5 8h5v5' fill='none' stroke='%23081014' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="brand" id="brandHome" type="button" aria-label="逆马交易所，返回行情">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M6.5 22.5 13 13l4.2 5L24.5 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 8h5v5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text"><b>逆马交易所</b><small>NIMA EXCHANGE</small></span>
+    </button>
+
+    <div class="top-stats" aria-label="账户概览">
+      <div class="hstat hstat-main">
+        <span>净资产</span>
+        <b id="hNet" class="num">—</b>
+        <small id="hNetSub">目标 ¥10,000,000</small>
+      </div>
+      <div class="hstat">
+        <span>可用现金</span>
+        <b id="hCash" class="num">—</b>
+        <small id="hCashSub">含储蓄 ¥0</small>
+      </div>
+      <div class="hstat">
+        <span>累计收益</span>
+        <b id="hPnl" class="num">—</b>
+        <small id="hPnlAbs">—</small>
+      </div>
+      <div class="hstat">
+        <span>负债合计</span>
+        <b id="hDebt" class="num">—</b>
+        <small id="hDebtSub">信用健康</small>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <div class="day-chip" title="当前交易日"><small>DAY</small><b id="hDay" class="num">01</b></div>
+      <button class="btn btn-quiet" id="btnAuto" type="button" aria-pressed="false" title="每个交易日自动推进">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z"/></svg><span id="autoLabel">自动</span>
+      </button>
+      <button class="btn btn-primary" id="btnNext" type="button" title="快捷键 N">下一日 <kbd>N</kbd></button>
+      <button class="icon-btn" id="btnHelp" type="button" aria-label="玩法说明" title="玩法说明">?</button>
+    </div>
+  </div>
+</header>
+
+<div class="ticker-bar" aria-label="行情速览">
+  <div class="ticker-inner">
+    <div class="ticker-lead">
+      <small>逆马全指</small>
+      <b id="tickerIndex" class="num">1,000.00</b>
+      <span id="tickerIndexChg" class="num">+0.00%</span>
+    </div>
+    <div class="ticker-window"><div class="ticker-track" id="tickerTrack"></div></div>
+  </div>
+</div>
+
+<div class="app-shell">
+  <aside class="rail" aria-label="主导航">
+    <div class="rail-main">
+      <button class="rail-btn active" type="button" data-view="market" aria-label="行情与交易">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3"/></svg><span>行情</span>
+      </button>
+      <button class="rail-btn" type="button" data-view="portfolio" aria-label="资产总览">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9V3Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15V3.5Z"/></svg><span>资产</span>
+      </button>
+      <button class="rail-btn" type="button" data-view="finance" aria-label="融资中心">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8m5-8v8m4-8v8m5-8v8M3 20h18"/></svg><span>融资</span>
+      </button>
+      <button class="rail-btn" type="button" data-view="news" aria-label="市场情报">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>情报</span>
+      </button>
+    </div>
+    <div class="rail-side"><span class="offline-flag"><i></i>本地账户</span></div>
+  </aside>
+
+  <main class="stage">
+    <!-- ======================= 行情 ======================= -->
+    <section class="view active" id="view-market" aria-label="行情与交易">
+      <div class="market-grid">
+        <aside class="panel watch-panel">
+          <div class="panel-topline">
+            <div><span class="eyebrow">WATCHLIST</span><h2>行情列表</h2></div>
+            <span class="pill-mini">红涨绿跌</span>
+          </div>
+          <div class="segmented" id="marketSwitch" role="tablist" aria-label="选择市场">
+            <button type="button" role="tab" data-market="stock">股票 <span>6</span></button>
+            <button type="button" role="tab" data-market="future">期货 <span>5</span></button>
+          </div>
+          <div class="watch-list" id="watchList"></div>
+          <div class="watch-tip" id="watchTip"></div>
+          <div class="watch-note"><i class="live-dot"></i><span id="watchNote">股票 · 100 股/手 · 当日可买卖</span></div>
+        </aside>
+
+        <section class="panel chart-panel">
+          <div class="chart-head">
+            <div class="chart-title-wrap">
+              <div class="chart-title">
+                <span class="asset-glyph" id="chartGlyph">星</span>
+                <h2 id="chartName">星河科技</h2>
+                <span class="code-pill" id="chartCode">600101</span>
+              </div>
+              <div class="chart-subtitle" id="chartSubtitle">—</div>
+            </div>
+            <div class="chart-quote">
+              <div class="quote-price num" id="chartPrice">—</div>
+              <div class="quote-change num" id="chartChange">—</div>
+            </div>
+          </div>
+          <div class="chart-tools">
+            <div class="ma-legend"><span><i style="background:#e8b96a"></i>MA5</span><span><i style="background:#74a9f8"></i>MA20</span></div>
+            <div class="range-switch" id="rangeSwitch" role="group" aria-label="图表区间">
+              <button type="button" data-range="1m">1月</button>
+              <button type="button" data-range="3m">3月</button>
+              <button type="button" data-range="all">全部</button>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="priceChart" role="img" aria-label="价格K线图"></canvas>
+            <div class="chart-tip" id="chartTip"></div>
+          </div>
+          <div class="chart-stats" id="chartStats"></div>
+          <div class="related-news" id="relatedNews"></div>
+        </section>
+
+        <aside class="panel ticket-panel">
+          <div class="panel-topline">
+            <div><span class="eyebrow">ORDER DESK</span><h2>交易台</h2></div>
+            <span class="pill-mini" id="ticketMode">股票</span>
+          </div>
+          <div id="tradeTicket"></div>
+        </aside>
+      </div>
+
+      <div class="market-lower">
+        <section class="panel market-news-panel">
+          <div class="section-head">
+            <div><span class="eyebrow">MARKET WIRE</span><h2>市场快讯</h2></div>
+            <button class="text-btn" type="button" data-view="news">查看全部 <span>→</span></button>
+          </div>
+          <div class="market-news" id="marketNews"></div>
+        </section>
+        <section class="panel pulse-panel">
+          <div class="section-head">
+            <div><span class="eyebrow">PULSE</span><h2>市场脉搏</h2></div>
+            <span class="macro-pill" id="pulseRegime">震荡</span>
+          </div>
+          <div id="pulseBody"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ======================= 资产 ======================= -->
+    <section class="view" id="view-portfolio" aria-label="资产总览">
+      <div class="view-head">
+        <div><span class="eyebrow">PORTFOLIO</span><h1>资产总览</h1><p>每一笔盈亏，最终都会落到这张资产负债表上。</p></div>
+        <button class="btn btn-outline" type="button" data-view="market">回到行情</button>
+      </div>
+      <div class="kpi-grid" id="portfolioKpis"></div>
+      <div class="portfolio-top">
+        <section class="panel equity-panel">
+          <div class="section-head">
+            <div><span class="eyebrow">EQUITY CURVE</span><h2>净值曲线</h2></div>
+            <span class="section-note" id="equityNote">—</span>
+          </div>
+          <div class="equity-wrap"><canvas id="equityChart" role="img" aria-label="账户净值曲线"></canvas><div class="chart-tip" id="equityTip"></div></div>
+        </section>
+        <section class="panel allocation-panel">
+          <div class="section-head"><div><span class="eyebrow">ALLOCATION</span><h2>资产分布</h2></div></div>
+          <div id="allocationBody"></div>
+        </section>
+      </div>
+      <section class="panel holdings-panel">
+        <div class="section-head">
+          <div><span class="eyebrow">POSITIONS</span><h2>当前持仓</h2></div>
+          <span class="section-note" id="holdingsSummary">—</span>
+        </div>
+        <div id="holdingsBody"></div>
+      </section>
+      <div class="portfolio-bottom">
+        <section class="panel ledger-panel">
+          <div class="section-head"><div><span class="eyebrow">LEDGER</span><h2>交易流水</h2></div></div>
+          <div id="ledgerBody" class="ledger-list"></div>
+        </section>
+        <section class="panel milestones-panel">
+          <div class="section-head"><div><span class="eyebrow">MILESTONES</span><h2>里程碑</h2></div></div>
+          <div id="milestonesBody" class="milestone-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ======================= 融资 ======================= -->
+    <section class="view" id="view-finance" aria-label="融资中心">
+      <div class="view-head">
+        <div><span class="eyebrow">CREDIT &amp; TREASURY</span><h1>融资中心</h1><p>杠杆是工具，不是答案。先看利率，再看期限。</p></div>
+        <button class="btn btn-outline" type="button" data-view="portfolio">查看负债表</button>
+      </div>
+      <div class="finance-top">
+        <section class="panel credit-panel">
+          <div class="section-head"><div><span class="eyebrow">CREDIT LINE</span><h2>信用额度</h2></div><span class="status-pill" id="creditStatus">健康</span></div>
+          <div id="creditBody"></div>
+        </section>
+        <section class="panel risk-panel">
+          <div class="section-head"><div><span class="eyebrow">LEVERAGE</span><h2>负债体检</h2></div></div>
+          <div id="riskBody"></div>
+        </section>
+        <section class="panel savings-panel">
+          <div class="section-head"><div><span class="eyebrow">RESERVE</span><h2>储蓄账户</h2></div><span class="pill-mini">随存随取</span></div>
+          <div id="savingsBody"></div>
+        </section>
+      </div>
+      <div class="finance-products">
+        <div class="section-head products-head">
+          <div><span class="eyebrow">LOAN PRODUCTS</span><h2>借款产品</h2></div>
+          <span class="section-note" id="creditHint">—</span>
+        </div>
+        <div class="loan-grid" id="loanProducts"></div>
+      </div>
+      <section class="panel loans-panel">
+        <div class="section-head">
+          <div><span class="eyebrow">OUTSTANDING LOANS</span><h2>我的借款 <span class="count-badge" id="loanCount">0</span></h2></div>
+          <button class="btn btn-gold-soft" id="btnRepayAll" type="button">全部结清</button>
+        </div>
+        <div class="loan-list" id="loanList"></div>
+      </section>
+      <div class="finance-notes">
+        <div class="note-card"><span>01</span><div><b>利息按日计提</b><p>借贷利率为单利，按剩余本金每日计提；逾期后按 0.08%/日计息。</p></div></div>
+        <div class="note-card"><span>02</span><div><b>到期自动扣款</b><p>到期日依次使用现金、储蓄、卖出股票、平掉期货持仓来补足应还本息。</p></div></div>
+        <div class="note-card"><span>03</span><div><b>资不抵债即出局</b><p>任一交易日收盘后净资产为负，游戏结束。任何杠杆都要先想好怎么还。</p></div></div>
+      </div>
+    </section>
+
+    <!-- ======================= 情报 ======================= -->
+    <section class="view" id="view-news" aria-label="市场情报">
+      <div class="view-head">
+        <div><span class="eyebrow">INTELLIGENCE</span><h1>市场情报</h1><p>消息不是答案，但它会改变价格。学会分辨脉冲与趋势。</p></div>
+        <button class="btn btn-outline" type="button" data-view="market">回到行情</button>
+      </div>
+      <div class="news-top">
+        <section class="panel index-panel">
+          <div class="section-head">
+            <div><span class="eyebrow">NIMA COMPOSITE</span><h2>逆马全指</h2></div>
+            <span class="status-pill" id="indexChangeBadge">—</span>
+          </div>
+          <div class="index-hero"><b class="num" id="indexValue">—</b><span id="indexValueSub">—</span></div>
+          <div class="index-canvas-wrap"><canvas id="indexChart" role="img" aria-label="逆马全指走势"></canvas></div>
+          <div id="breadthBody"></div>
+        </section>
+        <section class="panel regime-panel">
+          <div class="section-head"><div><span class="eyebrow">REGIME</span><h2>阶段环境</h2></div></div>
+          <div id="regimeBody"></div>
+        </section>
+      </div>
+      <section class="panel news-feed-panel">
+        <div class="section-head news-head">
+          <div><span class="eyebrow">NEWSWIRE</span><h2>情报流</h2></div>
+          <div class="filter-row" id="newsFilters" role="group" aria-label="筛选情报">
+            <button type="button" class="filter-btn active" data-news-filter="all" aria-pressed="true">全部<span>0</span></button>
+            <button type="button" class="filter-btn" data-news-filter="macro" aria-pressed="false">宏观<span>0</span></button>
+            <button type="button" class="filter-btn" data-news-filter="stock" aria-pressed="false">股票<span>0</span></button>
+            <button type="button" class="filter-btn" data-news-filter="future" aria-pressed="false">期货<span>0</span></button>
+          </div>
+        </div>
+        <div class="news-feed" id="newsFeed"></div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<div class="modal-root" id="modalRoot" aria-hidden="true">
+  <div class="modal-backdrop" data-modal-backdrop></div>
+  <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="charts.js"></script>
+<script src="render.js"></script>
+<script src="actions.js"></script>
+</body>
+</html>
